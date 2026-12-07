@@ -9,7 +9,7 @@ keywords = [
 ]
 version="1.0.0"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<3.15"
 license = { file = "LICENSE" }
 maintainers = [
     { name = "Fred van Dijk", email = "fred@plone.org" },

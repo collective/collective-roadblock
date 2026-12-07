@@ -62,7 +62,5 @@ class TestSettings:
         monkeypatch.setenv("ROADBLOCK_ALLOW", "@users,@@site-logo")
         importlib.reload(settings)
         assert settings.ENABLED is True
-        assert settings.DEFAULT_ALLOW_LISTED | {
-            "@users",
-            "@@site-logo",
-        } == settings.ALLOW_LISTED
+        expected = settings.DEFAULT_ALLOW_LISTED | {"@users", "@@site-logo"}
+        assert expected == settings.ALLOW_LISTED
