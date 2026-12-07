@@ -1,0 +1,11 @@
+{
+    "title": "Roadblock",
+    "description": "Keep anonymous visitors out of a Plone site, switched on by an environment variable",
+    "project_slug": "collective-roadblock",
+    "author": "Fred van Dijk",
+    "email": "fred@plone.org",
+    "python_package_name": "collective.roadblock",
+    "npm_package_name": "@plone-collective/volto-roadblock",
+    "github_organization": "collective",
+    "__template__": "monorepo_addon"
+}

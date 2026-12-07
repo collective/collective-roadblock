@@ -1,0 +1,41 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="collective.roadblock"
+    >
+
+  <genericsetup:registerProfile
+      name="default"
+      title="Roadblock: Install"
+      description="Keep anonymous visitors out of a Plone site, switched on by an environment variable"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/default"
+      />
+
+  <genericsetup:registerProfile
+      name="initial"
+      title="Roadblock: Example content"
+      description="Create example content to showcase this addon."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/initial"
+      pre_handler=".setuphandlers.initial.create_example_content"
+      />
+
+  <genericsetup:registerProfile
+      name="uninstall"
+      title="Roadblock: Uninstall"
+      description="Uninstall Roadblock setup."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/uninstall"
+      />
+
+  <!-- Hide Uninstall Profile-->
+  <utility
+      factory=".setuphandlers.HiddenProfiles"
+      name="collective.roadblock"
+      />
+
+
+  <include package=".upgrades" />
+
+</configure>

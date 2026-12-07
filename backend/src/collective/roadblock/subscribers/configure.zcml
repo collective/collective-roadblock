@@ -1,0 +1,9 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <subscriber
+      for="plone.base.interfaces.IPloneSiteRoot
+           zope.traversing.interfaces.IBeforeTraverseEvent"
+      handler=".traversal.roadblock"
+      />
+
+</configure>
