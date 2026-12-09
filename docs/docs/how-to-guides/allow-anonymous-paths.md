@@ -4,7 +4,7 @@ myst:
     "description": "Let anonymous visitors reach more paths of a Plone site while the roadblock is on."
     "property=og:description": "Let anonymous visitors reach more paths of a Plone site while the roadblock is on."
     "property=og:title": "Let anonymous visitors reach more paths"
-    "keywords": "Plone, Volto, Roadblock, ROADBLOCK_ALLOW, allow list, password reset, Cypress"
+    "keywords": "Plone, Volto, Roadblock, ROADBLOCK_ALLOW, allow list, password reset, acceptance tests"
 ---
 
 # Let anonymous visitors reach more paths
@@ -48,8 +48,8 @@ Site logo on the login page
 :   Volto loads the site logo from `@@site-logo`.
     Add `@@site-logo`.
 
-Cypress acceptance tests
-:   Volto's Cypress support resets the test database through the `RobotRemote` endpoint of the acceptance backend, as an anonymous user.
+Acceptance tests
+:   Acceptance tests, with Playwright or Cypress, reset the test database through the `RobotRemote` endpoint of the acceptance backend, as an anonymous user.
     Add `RobotRemote` to the environment of the acceptance backend.
 
 (allow-anonymous-paths-frontend-label)=

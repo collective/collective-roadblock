@@ -32,10 +32,9 @@ LABEL maintainer="Fred van Dijk <fred@plone.org>" \
       org.label-schema.description="Roadblock backend acceptance image." \
       org.label-schema.vendor="Fred van Dijk"
 
-ENV CONFIGURE_PACKAGES="plone.restapi,plone.volto,plone.volto.cors,demo"
-ENV APPLY_PROFILES="demo:default,demo:volto"
-# The acceptance tests run with the roadblock on: log in as picard. Cypress
-# sets up and tears down each test through RobotRemote, as an anonymous user.
+# The acceptance tests run with the roadblock on: log in as picard. The
+# Playwright fixture resets the site before and after each test through
+# RobotRemote, as an anonymous user.
 ENV ENABLE_ROADBLOCK="true"
 ENV ROADBLOCK_ALLOW="RobotRemote"
 
@@ -45,3 +44,7 @@ COPY --from=builder /app /app
 RUN <<EOT
     ln -s /data /app/var
 EOT
+
+# The demo project's own layer: Volto's blocks, the example content and the
+# user picard. The base image runs VOLTO_ROBOT_TESTING.
+CMD ["demo.testing.ACCEPTANCE_TESTING"]

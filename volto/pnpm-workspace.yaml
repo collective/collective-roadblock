@@ -6,3 +6,6 @@ packages:
   # Add-ons checked out in packages/ by mrs-developer, if any
   - 'packages/*'
   - 'packages/**/packages/*'
+
+catalog:
+  '@types/node': ^24.19.4

@@ -60,6 +60,16 @@ jobs:
       contents: write
       packages: write
 
+  acceptance:
+    name: "Acceptance"
+    uses: ./.github/workflows/acceptance.yml
+    needs:
+        - config
+    with:
+        node-version: ${{ needs.config.outputs.node-version }}
+        python-version: ${{ needs.config.outputs.python-version }}
+    if: ${{ needs.config.outputs.backend == 'true' || needs.config.outputs.volto == 'true' }}
+
   report:
     name: "Final report"
     if: ${{ always() }}
@@ -68,6 +78,7 @@ jobs:
       - config
       - backend
       - volto
+      - acceptance
       - docs
     steps:
       - name: Write report
@@ -78,4 +89,5 @@ jobs:
           echo '| config | ${{ needs.config.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| backend | ${{ needs.backend.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| volto | ${{ needs.volto.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| acceptance | ${{ needs.acceptance.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| docs | ${{ needs.docs.result }} |' >> $GITHUB_STEP_SUMMARY

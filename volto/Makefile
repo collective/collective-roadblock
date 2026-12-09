@@ -37,7 +37,6 @@ export VOLTO_VERSION := $(call setting,$(COMPONENT) | .volto_version)
 export PLONE_VERSION := $(call setting,.components[] | select(.name == "backend") | .base_package_version)
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
-DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
 
 # The Plone site of the Volto app, in the backend of `../backend`
 PLONE_API_PATH ?= http://localhost:8080/volto
@@ -139,29 +138,39 @@ storybook-build: ## Build Storybook
 	pnpm run storybook-build -o $(CURRENT_DIR)/.storybook-build
 
 ## Acceptance
+# The frontend runs in seamless mode, as in production: its server proxies
+# ++api++ to the acceptance backend, whose layer has a virtual host monster.
+# The roadblock is on in both.
+ACCEPTANCE_PROXY_TO := http://localhost:55001/plone
+API_PATH := http://127.0.0.1:55001/plone
+
 .PHONY: acceptance-frontend-dev-start
 acceptance-frontend-dev-start: ## Start acceptance frontend in development mode, with the roadblock on
-	ENABLE_ROADBLOCK=true RAZZLE_API_PATH=http://127.0.0.1:55001/plone pnpm start
+	ENABLE_ROADBLOCK=true RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start
 
 .PHONY: acceptance-frontend-prod-start
 acceptance-frontend-prod-start: ## Start acceptance frontend in production mode, with the roadblock on
-	RAZZLE_API_PATH=http://127.0.0.1:55001/plone pnpm build && ENABLE_ROADBLOCK=true pnpm start:prod
+	pnpm build && ENABLE_ROADBLOCK=true RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start:prod
 
 .PHONY: acceptance-backend-start
 acceptance-backend-start: ## Start backend acceptance server
-	docker run -it --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
 
 .PHONY: ci-acceptance-backend-start
 ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
-	docker run -i --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
+
+.PHONY: install-acceptance
+install-acceptance: ## Install the Playwright browsers used by the acceptance tests
+	pnpm exec playwright install --with-deps chromium
 
 .PHONY: acceptance-test
-acceptance-test: ## Start Cypress in interactive mode
-	pnpm --filter @plone/volto exec cypress open --config-file $(CURRENT_DIR)/cypress.config.js --config specPattern=$(CURRENT_DIR)'/cypress/tests/**/*.{js,jsx,ts,tsx}'
+acceptance-test: ## Start the acceptance tests in interactive (UI) mode
+	API_PATH="$(API_PATH)" pnpm exec playwright test --ui
 
 .PHONY: ci-acceptance-test
-ci-acceptance-test: ## Run cypress tests in headless mode for CI
-	pnpm --filter @plone/volto exec cypress run --config-file $(CURRENT_DIR)/cypress.config.js --config specPattern=$(CURRENT_DIR)'/cypress/tests/**/*.{js,jsx,ts,tsx}'
+ci-acceptance-test: ## Run the acceptance tests in headless mode for CI
+	API_PATH="$(API_PATH)" PLAYWRIGHT_HTML_OPEN=never pnpm exec playwright test --reporter=list,html
 
 .PHONY: build-image
 build-image:  ## Build Docker Image

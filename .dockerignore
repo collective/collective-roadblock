@@ -29,7 +29,8 @@ backend/constraints*.txt
 packages/*/build
 volto/core
 volto/build
-volto/cypress
+volto/acceptance
+volto/playwright-report
 volto/cache
 
 # Logs

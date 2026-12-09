@@ -245,7 +245,7 @@ acceptance-volto-dev-start: ## Start the Volto frontend for acceptance tests
 	$(MAKE) -C "./volto/" acceptance-frontend-dev-start
 
 .PHONY: acceptance-volto-test
-acceptance-volto-test: ## Start the Volto acceptance tests (Cypress) in interactive mode
+acceptance-volto-test: ## Start the Volto acceptance tests (Playwright) in interactive mode
 	@echo "Start Volto acceptance tests in interactive mode"
 	$(MAKE) -C "./volto/" acceptance-test
 
@@ -268,7 +268,7 @@ acceptance-images-build: ## Build Acceptance frontend/backend images
 .PHONY: acceptance-frontend-container-start
 acceptance-frontend-container-start:
 	@echo "Start acceptance frontend"
-	@docker run --rm -p 3000:3000 --name $(PROJECT_NAME)-frontend-acceptance --link $(PROJECT_NAME)-backend-acceptance:backend -e RAZZLE_API_PATH=http://localhost:55001/plone -e RAZZLE_INTERNAL_API_PATH=http://backend:55001/plone -e ENABLE_ROADBLOCK=true -d $(VOLTO_IMAGE_NAME):acceptance
+	@docker run --rm -p 3000:3000 --name $(PROJECT_NAME)-frontend-acceptance --link $(PROJECT_NAME)-backend-acceptance:backend -e RAZZLE_DEV_PROXY_API_PATH=http://backend:55001/plone -e ENABLE_ROADBLOCK=true -d $(VOLTO_IMAGE_NAME):acceptance
 
 .PHONY: acceptance-backend-container-start
 acceptance-backend-container-start:

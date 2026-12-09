@@ -202,9 +202,11 @@ build-image:  ## Build Docker Images
 	@docker build $(REPOSITORY_FOLDER) -t $(IMAGE_NAME) -f Dockerfile --build-arg PLONE_VERSION=$(PLONE_VERSION)
 
 # Acceptance tests
+# The roadblock is on, and lets anonymous calls to RobotRemote through: the
+# Playwright fixture resets the site with them before and after each test.
 .PHONY: acceptance-backend-start
 acceptance-backend-start: ## Start backend acceptance server, with the roadblock on
-	ENABLE_ROADBLOCK=true ROADBLOCK_ALLOW=RobotRemote ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 LISTEN_PORT=55001 APPLY_PROFILES="$(PACKAGE_NAME):default,$(PACKAGE_NAME):volto" CONFIGURE_PACKAGES="plone.restapi,plone.volto,plone.volto.cors,$(PACKAGE_NAME)" $(BIN_FOLDER)/robot-server plone.app.robotframework.testing.VOLTO_ROBOT_TESTING
+	ENABLE_ROADBLOCK=true ROADBLOCK_ALLOW=RobotRemote ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 $(BIN_FOLDER)/robot-server $(PACKAGE_NAME).testing.ACCEPTANCE_TESTING
 
 .PHONY: acceptance-image-build
 acceptance-image-build:  ## Build Docker Images

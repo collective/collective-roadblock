@@ -1,5 +1,4 @@
 from collections.abc import Generator
-from demo.testing import ACCEPTANCE_TESTING
 from demo.testing import FUNCTIONAL_TESTING
 from demo.testing import INTEGRATION_TESTING
 from pytest_plone import fixtures_factory
@@ -10,9 +9,9 @@ import pytest
 pytest_plugins = ["pytest_plone"]
 
 
+# ACCEPTANCE_TESTING is left out on purpose: only the robot server loads it.
 globals().update(
     fixtures_factory((
-        (ACCEPTANCE_TESTING, "acceptance"),
         (FUNCTIONAL_TESTING, "functional"),
         (INTEGRATION_TESTING, "integration"),
     ))
@@ -25,7 +24,7 @@ def no_importer_commits() -> Generator[None]:
 
     The volto profile imports its content with plone.exportimport, which commits
     every few objects by default. A commit inside a test layer persists the
-    import for every test that follows, so the demo content type and content
+    import for every test that follows, so the example content and users
     would leak into tests that never applied the volto profile.
     """
     from plone.exportimport.importers.base import BaseImporter

@@ -90,8 +90,16 @@ make volto-test
 
 `make backend-test` runs the tests of `collective.roadblock` and those of the demo project.
 
-The Cypress acceptance tests run with the roadblock on.
+The acceptance tests use [Playwright](https://playwright.dev/), and run with the roadblock on.
+They live in `volto/acceptance/tests`.
+Install the browser they use once.
+
+```shell
+make -C volto install-acceptance
+```
+
 Start the acceptance backend and frontend, each in its own terminal.
+The backend is the demo project's acceptance layer, reset before and after each test.
 
 ```shell
 make acceptance-backend-start
@@ -101,11 +109,13 @@ make acceptance-backend-start
 make acceptance-volto-dev-start
 ```
 
-Then open Cypress.
+Then open the Playwright UI.
 
 ```shell
 make acceptance-volto-test
 ```
+
+To run the tests headless, as continuous integration does, run `make -C volto ci-acceptance-test`.
 
 (contributing-lint-label)=
 
