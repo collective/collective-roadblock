@@ -5,17 +5,16 @@
 # -- Path setup --------------------------------------------------------------
 
 from datetime import datetime
+from pathlib import Path
 
 from packaging.version import Version
-from plone_sphinx_theme import __version__
 
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
-# import os
-# import sys
-# sys.path.insert(0, os.path.abspath("../src/plone_sphinx_theme"))
+import re
+
+# The version comes from the Python package, read from its source rather than
+# imported, so building the documentation does not install Plone.
+_init = Path(__file__).parents[2] / "packages/collective-roadblock/src/collective/roadblock/__init__.py"
+__version__ = re.search(r'__version__ = "([^"]+)"', _init.read_text()).group(1)
 
 # -- Project information -----------------------------------------------------
 
@@ -95,7 +94,7 @@ linkcheck_ignore = [
     # Ignore file downloads
     r"^/_static/",
     # Ignore pages that require authentication
-    r"https://github.com/collective/roadblock/issues/new",  # requires auth
+    r"https://github.com/collective/collective-roadblock/issues/new",  # requires auth
     # Ignore github.com pages with anchors
     r"https://github.com/.*#.*",
     # Ignore other specific anchors
@@ -159,7 +158,7 @@ html_theme_options = {
     "icon_links": [
         {
             "name": "GitHub",
-            "url": "https://github.com/collective/roadblock",
+            "url": "https://github.com/collective/collective-roadblock",
             "icon": "fa-brands fa-square-github",
             "type": "fontawesome",
             "attributes": {
@@ -186,7 +185,7 @@ html_theme_options = {
     "navigation_with_keys": True,
     "path_to_docs": "docs/docs",
     "repository_branch": "main",
-    "repository_url": "https://github.com/collective/roadblock",
+    "repository_url": "https://github.com/collective/collective-roadblock",
     "search_bar_text": "Search",
     "show_toc_level": 2,
     "use_edit_page_button": True,
@@ -196,7 +195,7 @@ html_theme_options = {
 # suggest edit link
 # remark:  is mandatory in "edit_page_url_template"
 # html_context = {
-#     "edit_page_url_template": "https://github.com/collective/roadblock/edit/main/docs/",
+#     "edit_page_url_template": "https://github.com/collective/collective-roadblock/edit/main/docs/",
 # }
 
 # Announce that we have an opensearch plugin

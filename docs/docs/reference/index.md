@@ -1,23 +1,20 @@
 ---
 myst:
   html_meta:
-    "description": "Roadblock Reference"
-    "property=og:description": "Roadblock Reference"
-    "property=og:title": "Roadblock Reference"
-    "keywords": "Plone, _Roadblock,_ reference"
+    "description": "Reference for Roadblock: environment variables, Volto settings, and what the roadblock lets through."
+    "property=og:description": "Reference for Roadblock: environment variables, Volto settings, and what the roadblock lets through."
+    "property=og:title": "Reference"
+    "keywords": "Plone, Volto, Roadblock, reference, environment variables, settings"
 ---
 
 # Reference
 
-This part of the documentation contains reference material, including APIs, configuration values, and environment variables.
+The reference describes the settings of Roadblock and how it answers requests.
 
-> Reference guides are technical descriptions of the machinery and how to operate it.
-> Reference material is information-oriented.
+```{toctree}
+:maxdepth: 1
 
-```{seealso}
-https://diataxis.fr/reference/
+environment-variables
+volto-settings
+behavior
 ```
-
-## Configuration
-
--   {doc}`plone:contributing/documentation/themes-and-extensions`
