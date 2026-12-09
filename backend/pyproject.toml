@@ -1,13 +1,12 @@
 [project]
-name = "collective.roadblock"
+name = "demo"
 dynamic = ["version"]
-description = "Keep anonymous visitors out of a Plone site, switched on by an environment variable"
+description = "Demo project of collective.roadblock: a Plone site to try the roadblock."
 readme = "README.md"
 license = "GPL-2.0-only"
 requires-python = ">=3.11"
 authors = [
     { name = "Érico Andrei", email = "ericof@plone.org" },
-    { name = "Fred van Dijk", email = "fred@plone.org" },
 ]
 keywords = [
     "CMS",
@@ -26,12 +25,15 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
     "Products.CMFPlone",
     "plone.api",
+    "plone.exportimport",
     "plone.restapi",
     "plone.volto",
+    "collective.roadblock",
 ]
 
 [project.optional-dependencies]
@@ -41,12 +43,11 @@ test = [
     "plone.restapi[test]",
     "pytest",
     "pytest-cov",
-    "pytest-plone>=1.0.0a2",
+    "pytest-plone>=1.1.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/collective/collective-roadblock"
-PyPI = "https://pypi.org/project/collective.roadblock"
 Source = "https://github.com/collective/collective-roadblock"
 Tracker = "https://github.com/collective/collective-roadblock/issues"
 
@@ -58,7 +59,7 @@ target = "plone"
 managed = false
 
 [tool.hatch.version]
-path = "src/collective/roadblock/__init__.py"
+path = "src/demo/__init__.py"
 
 [build-system]
 requires = ["hatchling"]
@@ -73,49 +74,10 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/collective"]
-
-[tool.towncrier]
-directory = "news/"
-filename = "CHANGELOG.md"
-start_string = "<!-- towncrier release notes start -->\n"
-title_format = "## {version} ({project_date})"
-template = "news/.changelog_template.jinja"
-issue_format = "[#{issue}](https://github.com/collective/collective-roadblock/issues/{issue})"
-underlines = ["", "", ""]
-
-[[tool.towncrier.type]]
-directory = "breaking"
-name = "Breaking"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "feature"
-name = "Feature"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "bugfix"
-name = "Bugfix"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "internal"
-name = "Internal"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "documentation"
-name = "Documentation"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "tests"
-name = "Tests"
-showcontent = true
+packages = ["src/demo"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py311"
 line-length = 88
 fix = true
 lint.select = [
@@ -170,7 +132,6 @@ preview = true
 ignore = [
     ".editorconfig",
     ".flake8",
-    "dependabot.yml",
     "mx.ini",
 ]
 
@@ -178,9 +139,6 @@ ignore = [
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source_pkgs = ["collective.roadblock", "tests"]
+source_pkgs = ["demo", "tests"]
 branch = true
 parallel = true
-omit = [
-  "src/collective/roadblock/locales/*.py",
-]

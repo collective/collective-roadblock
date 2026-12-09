@@ -1,19 +1,19 @@
 ---
 myst:
   html_meta:
-    "description": "Roadblock Tutorials"
-    "property=og:description": "Roadblock Tutorials"
-    "property=og:title": "Roadblock Tutorials"
+    "description": "Tutorials for Roadblock: learn by running the demo site."
+    "property=og:description": "Tutorials for Roadblock: learn by running the demo site."
+    "property=og:title": "Tutorials"
     "keywords": "Plone, Roadblock, tutorials"
 ---
 
 # Tutorials
 
-This part of the documentation contains tutorials.
+Tutorials teach you Roadblock by doing.
+Follow each step in order.
 
-> A tutorial is an experience that takes place under the guidance of a tutor.
-> A tutorial is always learning-oriented.
+```{toctree}
+:maxdepth: 1
 
-```{seealso}
-https://diataxis.fr/tutorials/
+try-the-demo
 ```

@@ -12,6 +12,7 @@ bugfix
 buildout
 cacheable
 CommonJS
+Cookieplone
 doctest
 folderish
 fieldset
@@ -28,10 +29,13 @@ PLIP(s)
 Plone
 pluggab(le|ility)
 [Pp]ortlet
+preflights?
+preproduction
 prerendered
 programatically
 [Qq]uerystring
 Razzle
+repoplone
 [Rr]enderer
 RichText
 Sass

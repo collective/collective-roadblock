@@ -2,7 +2,7 @@
 #     https://tech.davis-hansson.com/p/make/
 SHELL:=bash
 .ONESHELL:
-.SHELLFLAGS:=-xeu -o pipefail -O inherit_errexit -c
+.SHELLFLAGS:=-eu -o pipefail -O inherit_errexit -c
 .SILENT:
 .DELETE_ON_ERROR:
 MAKEFLAGS+=--warn-undefined-variables
@@ -23,28 +23,42 @@ ifeq (, $(shell which $(UV) ))
   $(error "UV=$(UV) not found in $(PATH)")
 endif
 
-REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
-IMAGE_NAME_PREFIX := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.container_images_prefix')
-IMAGE_NAME_SEPARATOR := -
-IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
+# Settings of the repository, from repository.toml
+REPOPLONE ?= uvx --prerelease=allow repoplone
+REPOSITORY_SETTINGS := $(shell $(REPOPLONE) settings dump)
+# $(call setting,<jq filter>): one value of the settings
+setting = $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '$(1)')
+# This folder is the `backend` component
+COMPONENT := .components[] | select(.name == "backend")
+# The add-on the component installs
+ADDON := .packages[] | select(.components | index("backend"))
 
 IMAGE_TAG=latest
-IMAGE_NAME=$(IMAGE_NAME_PREFIX_WITH_SEPARATOR)backend:$(IMAGE_TAG)
+IMAGE_NAME_PREFIX := $(call setting,$(COMPONENT) | .image_name)
+IMAGE_NAME=$(IMAGE_NAME_PREFIX):$(IMAGE_TAG)
 
-PLONE_SITE_ID=Plone
 BACKEND_FOLDER=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
-EXAMPLE_CONTENT_FOLDER := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.code_path')/setuphandlers/examplecontent
-PACKAGE_NAME := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.name')
+REPOSITORY_FOLDER=$(realpath $(BACKEND_FOLDER)/..)
 
-VENV_FOLDER=$(BACKEND_FOLDER)/.venv
+# The demo project in this folder, and the add-on it installs
+PACKAGE_NAME := demo
+ADDON_NAME := $(call setting,$(ADDON) | .name)
+ADDON_FOLDER := $(call setting,$(ADDON) | .path)
+
+# One Plone site per frontend, each with its own example content
+PLONE_SITES := volto
+EXAMPLE_CONTENT_FOLDER := src/$(PACKAGE_NAME)/setuphandlers
+
+# The virtual environment is at the root of the repository
+VENV_FOLDER=$(REPOSITORY_FOLDER)/.venv
 export VIRTUAL_ENV=$(VENV_FOLDER)
 BIN_FOLDER=$(VENV_FOLDER)/bin
 
 # Environment variables to be exported
 export PYTHONWARNINGS := ignore
 export DOCKER_BUILDKIT := 1
-export PYTHON_VERSION := 3.11
-export PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
+export PYTHON_VERSION := 3.14
+export PLONE_VERSION := $(call setting,$(COMPONENT) | .base_package_version)
 
 ifdef CI
 UV_VENV_ARGS :=
@@ -66,8 +80,12 @@ help: ## This help message
 debug-settings:  ## Debug settings
 	@echo "PLONE_VERSION: $(PLONE_VERSION)"
 	@echo "PACKAGE_NAME: $(PACKAGE_NAME)"
+	@echo "ADDON_NAME: $(ADDON_NAME)"
+	@echo "ADDON_FOLDER: $(ADDON_FOLDER)"
+	@echo "VENV_FOLDER: $(VENV_FOLDER)"
+	@echo "PLONE_SITES: $(PLONE_SITES)"
 	@echo "EXAMPLE_CONTENT_FOLDER: $(EXAMPLE_CONTENT_FOLDER)"
-	@echo "IMAGE_NAME_PREFIX_WITH_SEPARATOR: $(IMAGE_NAME_PREFIX_WITH_SEPARATOR)"
+	@echo "IMAGE_NAME_PREFIX: $(IMAGE_NAME_PREFIX)"
 	@echo "IMAGE_NAME: $(IMAGE_NAME)"
 
 
@@ -99,7 +117,7 @@ install: $(VENV_FOLDER) config ## Install Plone and dependencies
 .PHONY: clean
 clean: ## Clean installation and instance
 	@echo "$(RED)==> Cleaning environment and build$(RESET)"
-	@rm -rf $(VENV_FOLDER) pyvenv.cfg .installed.cfg instance/etc .venv .pytest_cache .ruff_cache constraints* requirements*
+	@rm -rf $(VENV_FOLDER) pyvenv.cfg .installed.cfg instance/etc .pytest_cache .ruff_cache constraints* requirements*
 
 .PHONY: remove-data
 remove-data: ## Remove all content
@@ -115,60 +133,84 @@ console: $(VENV_FOLDER) instance/etc/zope.ini ## Start a console into a Plone in
 	@$(BIN_FOLDER)/zconsole debug instance/etc/zope.conf
 
 .PHONY: create-site
-create-site: $(VENV_FOLDER) instance/etc/zope.ini ## Create a new site from scratch
+create-site: $(VENV_FOLDER) instance/etc/zope.ini ## Create the volto site from scratch
 	@$(BIN_FOLDER)/zconsole run instance/etc/zope.conf ./scripts/create_site.py
 
 # Example Content
 .PHONY: update-example-content
-update-example-content: $(VENV_FOLDER) ## Export example content inside package
-	@echo "$(GREEN)==> Export example content into $(EXAMPLE_CONTENT_FOLDER) $(RESET)"
-	if [ -d $(EXAMPLE_CONTENT_FOLDER)/content ]; then rm -r $(EXAMPLE_CONTENT_FOLDER)/* ;fi
-	@$(BIN_FOLDER)/plone-exporter instance/etc/zope.conf $(PLONE_SITE_ID) $(EXAMPLE_CONTENT_FOLDER)
+update-example-content: $(VENV_FOLDER) ## Export the example content of each site inside the demo package
+	@for site in $(PLONE_SITES); do \
+		folder=$(EXAMPLE_CONTENT_FOLDER)/$${site}; \
+		echo "$(GREEN)==> Export example content of $${site} into $${folder} $(RESET)"; \
+		if [ -d $${folder}/content ]; then rm -r $${folder:?}/* ; fi; \
+		$(BIN_FOLDER)/plone-exporter instance/etc/zope.conf $${site} $${folder}; \
+	done
 
 # QA
+# Each tool runs inside the folder it checks: ruff resolves the globs of
+# `per-file-ignores` against the current directory, not the config file.
 .PHONY: lint
 lint: ## Check and fix code base according to Plone standards
 	@echo "$(GREEN)==> Lint codebase$(RESET)"
-	@uvx ruff@latest check --fix --config $(BACKEND_FOLDER)/pyproject.toml
-	@uvx pyroma@latest -d .
-	@uvx check-python-versions@latest .
-	@uvx zpretty@latest --check src
+	@for folder in $(BACKEND_FOLDER) $(ADDON_FOLDER); do \
+		echo "$(GREEN)==> Lint $${folder}$(RESET)"; \
+		(cd $${folder} && \
+			uvx ruff@latest check --fix . && \
+			uvx pyroma@latest -d . && \
+			uvx check-python-versions@latest . && \
+			uvx --python '>=3.11' --from 'zpretty>=5.0.0' zpretty --check src) || exit 1; \
+	done
 
 .PHONY: format
 format: ## Check and fix code base according to Plone standards
 	@echo "$(GREEN)==> Format codebase$(RESET)"
-	@uvx ruff@latest check --select I --fix --config $(BACKEND_FOLDER)/pyproject.toml
-	@uvx ruff@latest format --config $(BACKEND_FOLDER)/pyproject.toml
-	@uvx zpretty@latest -i src
+	@for folder in $(BACKEND_FOLDER) $(ADDON_FOLDER); do \
+		echo "$(GREEN)==> Format $${folder}$(RESET)"; \
+		(cd $${folder} && \
+			uvx ruff@latest check --select I --fix . && \
+			uvx ruff@latest format . && \
+			uvx --python '>=3.11' --from 'zpretty>=5.0.0' zpretty -i src) || exit 1; \
+	done
 
 # i18n
 .PHONY: i18n
-i18n: $(VENV_FOLDER) ## Update locales
+i18n: $(VENV_FOLDER) ## Update the locales of the add-on
 	@echo "$(GREEN)==> Updating locales$(RESET)"
-	@$(BIN_FOLDER)/python -m $(PACKAGE_NAME).locales
+	@$(BIN_FOLDER)/python -m $(ADDON_NAME).locales
 
 # Tests
 .PHONY: test
-test: $(VENV_FOLDER) ## run tests
+test: test-addon test-demo ## Run the tests of the add-on and of the demo project
+
+.PHONY: test-addon
+test-addon: $(VENV_FOLDER) ## Run the tests of the add-on
+	@echo "$(GREEN)==> Test $(ADDON_NAME)$(RESET)"
+	@cd $(ADDON_FOLDER) && $(BIN_FOLDER)/pytest
+
+.PHONY: test-demo
+test-demo: $(VENV_FOLDER) ## Run the tests of the demo project
+	@echo "$(GREEN)==> Test $(PACKAGE_NAME)$(RESET)"
 	@$(BIN_FOLDER)/pytest
 
 .PHONY: test-coverage
-test-coverage: $(VENV_FOLDER) ## run tests with coverage
-	@$(BIN_FOLDER)/pytest --cov=$(PACKAGE_NAME) --cov-report term-missing
+test-coverage: $(VENV_FOLDER) ## Run the tests of the add-on with coverage
+	@cd $(ADDON_FOLDER) && $(BIN_FOLDER)/pytest --cov=$(ADDON_NAME) --cov-report term-missing
 
 # Build Docker images
 .PHONY: build-image
 build-image:  ## Build Docker Images
-	@docker build . -t $(IMAGE_NAME) -f Dockerfile --build-arg PLONE_VERSION=$(PLONE_VERSION)
+	@docker build $(REPOSITORY_FOLDER) -t $(IMAGE_NAME) -f Dockerfile --build-arg PLONE_VERSION=$(PLONE_VERSION)
 
 # Acceptance tests
+# The roadblock is on, and lets anonymous calls to RobotRemote through: the
+# Playwright fixture resets the site with them before and after each test.
 .PHONY: acceptance-backend-start
-acceptance-backend-start: ## Start backend acceptance server
-	ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 LISTEN_PORT=55001 APPLY_PROFILES="$(PACKAGE_NAME):default" CONFIGURE_PACKAGES="plone.restapi,plone.volto,plone.volto.cors,$(PACKAGE_NAME)" $(BIN_FOLDER)/robot-server plone.app.robotframework.testing.VOLTO_ROBOT_TESTING
+acceptance-backend-start: ## Start backend acceptance server, with the roadblock on
+	ENABLE_ROADBLOCK=true ROADBLOCK_ALLOW=RobotRemote ZSERVER_HOST=0.0.0.0 ZSERVER_PORT=55001 $(BIN_FOLDER)/robot-server $(PACKAGE_NAME).testing.ACCEPTANCE_TESTING
 
 .PHONY: acceptance-image-build
 acceptance-image-build:  ## Build Docker Images
-	@docker build . -t $(IMAGE_NAME_PREFIX_WITH_SEPARATOR)backend-acceptance:$(IMAGE_TAG) -f Dockerfile.acceptance --build-arg PLONE_VERSION=$(PLONE_VERSION)
+	@docker build $(REPOSITORY_FOLDER) -t $(IMAGE_NAME_PREFIX)-acceptance:$(IMAGE_TAG) -f Dockerfile.acceptance --build-arg PLONE_VERSION=$(PLONE_VERSION)
 
 ## Add bobtemplates features (check bobtemplates.plone's documentation to get the list of available features)
 add: $(VENV_FOLDER)

@@ -1,20 +1,18 @@
 ---
 myst:
   html_meta:
-    "description": "Roadblock concepts"
-    "property=og:description": "Roadblock concepts"
-    "property=og:title": "Roadblock concepts"
-    "keywords": "Plone, Roadblock, concepts"
+    "description": "Explanations of how Roadblock works and why it works that way."
+    "property=og:description": "Explanations of how Roadblock works and why it works that way."
+    "property=og:title": "Concepts"
+    "keywords": "Plone, Volto, Roadblock, concepts, explanation"
 ---
 
 # Concepts
 
-This part of the documentation contains conceptual guides, including design defense and explanation of concepts for deeper study.
-The Diátaxis framework also calls this class of documentation _explanation_.
+These pages explain how Roadblock works and the reasons behind its design.
 
-> Explanation is a discursive treatment of a subject, that permits reflection.
-> Explanation is understanding-oriented.
+```{toctree}
+:maxdepth: 1
 
-```{seealso}
-https://diataxis.fr/explanation/
+how-it-works
 ```

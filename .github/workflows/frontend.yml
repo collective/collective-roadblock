@@ -1,8 +1,15 @@
 name: Frontend CI
 
+# One frontend component: the Volto app in `volto`. The Aurora app will use
+# this workflow too, as its Makefile has the same targets.
+
 on:
   workflow_call:
     inputs:
+      name:
+        description: "Name of the frontend, for the job titles"
+        required: true
+        type: string
       base-tag:
         required: true
         type: string
@@ -15,7 +22,8 @@ on:
       node-version:
         required: true
         type: string
-      volto-version:
+      build-args:
+        description: "Build arguments of the container image"
         required: true
         type: string
       storybook-deploy:
@@ -23,27 +31,26 @@ on:
         type: boolean
         default: true
       working-directory:
-        required: false
+        required: true
         type: string
-        default: frontend
 
 jobs:
   code-analysis:
-    name: "Frontend: Codeanalysis"
+    name: "${{ inputs.name }}: Codeanalysis"
     uses: plone/meta/.github/workflows/frontend-code.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
       working-directory: ${{ inputs.working-directory }}
 
   i18n:
-    name: "Frontend: i18n"
+    name: "${{ inputs.name }}: i18n"
     uses: plone/meta/.github/workflows/frontend-i18n.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
       working-directory: ${{ inputs.working-directory }}
 
   unit:
-    name: "Frontend: Unit tests"
+    name: "${{ inputs.name }}: Unit tests"
     uses: plone/meta/.github/workflows/frontend-unit.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
@@ -64,7 +71,7 @@ jobs:
       contents: write
 
   release:
-    name: "Frontend: Build and publish container image"
+    name: "${{ inputs.name }}: Build and publish container image"
     uses: plone/meta/.github/workflows/container-image-build-push.yml@2.x
     needs:
       - code-analysis
@@ -78,9 +85,11 @@ jobs:
       base-tag: ${{ inputs.base-tag }}
       image-name-prefix: ${{ inputs.image-name-prefix }}
       image-name-suffix: ${{ inputs.image-name-suffix }}
-      working-directory: ${{ inputs.working-directory }}
-      build-args: |
-        VOLTO_VERSION=${{ inputs.volto-version }}
+      # The image builds from the repository root, to copy the add-on in
+      # packages/ next to the app.
+      working-directory: "."
+      dockerfile: ${{ inputs.working-directory }}/Dockerfile
+      build-args: ${{ inputs.build-args }}
       push: ${{ github.event_name != 'pull_request' }}
     secrets:
       username: ${{ github.actor }}
@@ -99,7 +108,7 @@ jobs:
     steps:
       - name: Write report
         run: |
-          echo '# Workflow Report' >> $GITHUB_STEP_SUMMARY
+          echo '# ${{ inputs.name }} Workflow Report' >> $GITHUB_STEP_SUMMARY
           echo '| Job ID | Conclusion |' >> $GITHUB_STEP_SUMMARY
           echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
           echo '| code-analysis | ${{ needs.code-analysis.result }} |' >> $GITHUB_STEP_SUMMARY

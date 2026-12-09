@@ -1,0 +1,56 @@
+{
+  "name": "@plone-collective/volto-roadblock",
+  "version": "1.0.0-alpha.0",
+  "description": "Keep anonymous visitors out of a Plone site, switched on by an environment variable",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "keywords": [
+    "volto-addon",
+    "volto",
+    "plone",
+    "react"
+  ],
+  "author": "Fred van Dijk <fred@plone.org>",
+  "contributors": [
+    "Érico Andrei <ericof@plone.org>"
+  ],
+  "homepage": "https://github.com/collective/collective-roadblock#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collective/collective-roadblock.git",
+    "directory": "packages/volto-roadblock"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "i18n": "rm -rf build/messages && NODE_ENV=production i18n --addon",
+    "dry-release": "release-it --dry-run",
+    "release": "release-it",
+    "release-major-alpha": "release-it major --preRelease=alpha",
+    "release-alpha": "release-it --preRelease=alpha"
+  },
+  "addons": [],
+  "theme": "",
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@plone/registry": "workspace:*",
+    "@plone/scripts": "workspace:*",
+    "@plone/types": "workspace:*",
+    "@plone/volto": "workspace:*",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "catalog:",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "release-it": "^19.0.5",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.2"
+  }
+}

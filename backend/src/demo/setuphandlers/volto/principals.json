@@ -1,0 +1,15 @@
+{
+  "groups": [],
+  "members": [
+    {
+      "username": "picard",
+      "fullname": "Jean-Luc Picard",
+      "email": "picard@example.com",
+      "password": "makeitso",
+      "roles": [
+        "Member"
+      ],
+      "groups": []
+    }
+  ]
+}

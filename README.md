@@ -14,7 +14,7 @@ It has two parts, which you can use together or on their own:
 
 -   **`collective.roadblock`** (backend) is what keeps the site closed.
     When the roadblock is on, every anonymous request gets a `401 Unauthorized`, whether it goes through the REST API (`++api++`) or not.
-    Anonymous visitors can still reach `@site`, `@workflow`, `@login`, `@login-providers` and `@identity-callback`, so the frontend can load and let them log in, also with [`pas.plugins.identity`](https://github.com/plone/pas.plugins.identity).
+    Anonymous visitors can still reach `@site`, `@workflow`, `@login`, `@login-providers` and `@identity-callback`, so the frontend can load and let them log in, also with [`pas.plugins.identity`](https://github.com/collective/pas-plugins-identity).
     Logged-in users are not affected.
 -   **`@plone-collective/volto-roadblock`** (frontend) is a convenience.
     Volto's server sends anonymous visitors who open a page to the login form, with `return_url` set, so that they get back to the page once they log in, instead of seeing Volto's "Unauthorized" page.
@@ -63,7 +63,7 @@ The redirect only improves what visitors see: the backend is what enforces the r
 -   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 24
 -   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
 -   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
+-   [Docker](https://docs.docker.com/get-docker/) (optional)
 
 
 ### Installation 🔧
@@ -76,6 +76,7 @@ The redirect only improves what visitors see: the backend is what enforces the r
     ```
 
 2.  Install this code base.
+    The backend installation also creates the Plone site `volto`, with the demo content and the user `picard` (password `makeitso`).
 
     ```shell
     make install
@@ -84,32 +85,28 @@ The redirect only improves what visitors see: the backend is what enforces the r
 
 ### Fire Up the Servers 🔥
 
-1.  Create a new Plone site on your first run.
-
-    ```shell
-    make backend-create-site
-    ```
-
-2.  Start the backend at http://localhost:8080/.
+1.  Start the backend at http://localhost:8080/.
 
     ```shell
     make backend-start
     ```
 
-3.  In a new shell session, start the frontend at http://localhost:3000/.
+2.  In a new shell session, start the Volto frontend at http://localhost:3000/.
 
     ```shell
-    make frontend-start
+    make volto-start
     ```
 
-Voila! Your Plone site should be live and kicking! 🎉
+The roadblock is off.
+Start both servers with `ENABLE_ROADBLOCK=true` to switch it on.
 
 ### Local Stack Deployment 📦
 
 Deploy a local Docker Compose environment that includes the following.
 
-- Docker images for Backend and Frontend 🖼️
-- A stack with a Traefik router and a PostgreSQL database 🗃️
+- The backend and Volto images: the published ones, or built from this checkout when they cannot be pulled 🖼️
+- A stack with a Traefik router and a ZEO database 🗃️
+- The roadblock on: log in as `picard`, password `makeitso` 🚧
 - Accessible at [http://collective-roadblock.localhost](http://collective-roadblock.localhost) 🌐
 
 Run the following commands in a shell session.
@@ -119,23 +116,18 @@ make stack-create-site
 make stack-start
 ```
 
-And... you're all set! Your Plone site is up and running locally! 🚀
+To build the images from this checkout, run `make stack-build` first.
 
 ## Project structure 🏗️
 
-This monorepo consists of the following distinct sections:
+This monorepo holds the two published packages and the projects that develop them.
+`repository.toml` describes it for [repoplone](https://pypi.org/project/RepoPlone/).
 
-- **backend**: Houses the API and Plone installation, utilizing pip instead of buildout, and includes a policy package named collective.roadblock.
-- **frontend**: Contains the React (Volto) package.
-- **devops**: Encompasses Docker stack, Ansible playbooks, and cache settings.
-- **docs**: Scaffold for writing documentation for your project.
-
-### Why this structure? 🤔
-
-- All necessary codebases to run the site are contained within the repository (excluding existing add-ons for Plone and React).
-- Specific GitHub Workflows are triggered based on changes in each codebase (refer to .github/workflows).
-- Simplifies the creation of Docker images for each codebase.
-- Demonstrates Plone installation/setup without buildout.
+- **packages/collective-roadblock**: the Plone add-on `collective.roadblock`, published to PyPI.
+- **packages/volto-roadblock**: the Volto add-on `@plone-collective/volto-roadblock`, published to npm.
+- **backend**: `demo`, the Plone project to develop and try `collective.roadblock`.
+- **volto**: the Volto project to develop and try `@plone-collective/volto-roadblock`.
+- **docs**: the documentation.
 
 ## Code quality assurance 🧐
 
@@ -155,13 +147,13 @@ make format
 
 | Section | Tool | Description | Configuration |
 | --- | --- | --- | --- |
-| backend | Ruff | Python code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
+| backend | Ruff | Python code formatting, imports sorting  | [`packages/collective-roadblock/pyproject.toml`](./packages/collective-roadblock/pyproject.toml), [`backend/pyproject.toml`](./backend/pyproject.toml) |
 | backend | `zpretty` | XML and ZCML formatting  | -- |
-| frontend | ESLint | Fixes most common frontend issues | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
-| frontend | prettier | Format JS and Typescript code  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
-| frontend | Stylelint | Format Styles (css, less, sass)  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
+| volto | ESLint | Fixes most common frontend issues | [`volto/.eslintrc.js`](./volto/.eslintrc.js) |
+| volto | prettier | Format JS and Typescript code  | [`.prettierrc`](./.prettierrc) |
+| volto | Stylelint | Format Styles (css, less, sass)  | [`volto/.stylelintrc`](./volto/.stylelintrc) |
 
-Formatters can also be run within the `backend` or `frontend` folders.
+Formatters can also be run within the `backend` or `volto` folders.
 
 ### Linting the codebase
 or `lint`:
@@ -172,15 +164,15 @@ make lint
 
 | Section | Tool | Description | Configuration |
 | --- | --- | --- | --- |
-| backend | Ruff | Checks code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
+| backend | Ruff | Checks code formatting, imports sorting  | [`packages/collective-roadblock/pyproject.toml`](./packages/collective-roadblock/pyproject.toml), [`backend/pyproject.toml`](./backend/pyproject.toml) |
 | backend | Pyroma | Checks Python package metadata  | -- |
 | backend | check-python-versions | Checks Python version information  | -- |
 | backend | `zpretty` | Checks XML and ZCML formatting  | -- |
-| frontend | ESLint | Checks JS / Typescript lint | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
-| frontend | prettier | Check JS / Typescript formatting  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
-| frontend | Stylelint | Check Styles (css, less, sass) formatting  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
+| volto | ESLint | Checks JS / Typescript lint | [`volto/.eslintrc.js`](./volto/.eslintrc.js) |
+| volto | prettier | Check JS / Typescript formatting  | [`.prettierrc`](./.prettierrc) |
+| volto | Stylelint | Check Styles (css, less, sass) formatting  | [`volto/.stylelintrc`](./volto/.stylelintrc) |
 
-Linters can be run individually within the `backend` or `frontend` folders.
+Linters can be run individually within the `backend` or `volto` folders.
 
 ## Internationalization 🌐
 

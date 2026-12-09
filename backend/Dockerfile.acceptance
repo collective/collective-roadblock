@@ -5,9 +5,12 @@ FROM plone/server-builder:${PLONE_VERSION} AS builder
 WORKDIR /app
 
 
-# Add local code
-COPY scripts/ scripts/
-COPY . src
+# Built from the repository root: `docker build . -f backend/<Dockerfile>`.
+# The demo project goes to `src`, and the add-on to
+# `packages/collective-roadblock`, where `../packages` in `mx.ini` finds it.
+COPY backend/scripts/ scripts/
+COPY backend src
+COPY packages/collective-roadblock packages/collective-roadblock
 
 # Install local requirements and pre-compile mo files
 RUN <<EOT
@@ -29,8 +32,11 @@ LABEL maintainer="Fred van Dijk <fred@plone.org>" \
       org.label-schema.description="Roadblock backend acceptance image." \
       org.label-schema.vendor="Fred van Dijk"
 
-ENV CONFIGURE_PACKAGES="plone.restapi,plone.volto,plone.volto.cors,collective.roadblock"
-ENV APPLY_PROFILES="collective.roadblock:default"
+# The acceptance tests run with the roadblock on: log in as picard. The
+# Playwright fixture resets the site before and after each test through
+# RobotRemote, as an anonymous user.
+ENV ENABLE_ROADBLOCK="true"
+ENV ROADBLOCK_ALLOW="RobotRemote"
 
 # Copy /app from builder
 COPY --from=builder /app /app
@@ -38,3 +44,7 @@ COPY --from=builder /app /app
 RUN <<EOT
     ln -s /data /app/var
 EOT
+
+# The demo project's own layer: Volto's blocks, the example content and the
+# user picard. The base image runs VOLTO_ROBOT_TESTING.
+CMD ["demo.testing.ACCEPTANCE_TESTING"]

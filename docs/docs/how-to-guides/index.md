@@ -1,30 +1,20 @@
 ---
 myst:
   html_meta:
-    "description": "Roadblock how-to guides"
-    "property=og:description": "Roadblock how-to guides"
-    "property=og:title": "Roadblock how-to guides"
-    "keywords": "Plone, Roadblock, how-to, guides"
+    "description": "How-to guides for Roadblock: install it, switch it on, and open paths to anonymous visitors."
+    "property=og:description": "How-to guides for Roadblock: install it, switch it on, and open paths to anonymous visitors."
+    "property=og:title": "How-to guides"
+    "keywords": "Plone, Volto, Roadblock, how-to, install, configure"
 ---
 
 # How-to guides
 
-This part of the documentation contains how-to guides, including installation and usage.
+These guides show you how to add Roadblock to a Plone project and run it.
 
-> How-to guides are directions that guide the reader through a problem or towards a result.
-> How-to guides are goal-oriented.
+```{toctree}
+:maxdepth: 1
 
-```{seealso}
-https://diataxis.fr/how-to-guides/
+install
+switch-on
+allow-anonymous-paths
 ```
-
-
-## Authors
-
--   {doc}`plone:contributing/documentation/myst-reference`
--   {doc}`plone:contributing/documentation/authors`
-
-
-## Designers
-
--   [Contribute to Plone Sphinx Theme](https://plone-sphinx-theme.readthedocs.io/guides/contribute.html)
