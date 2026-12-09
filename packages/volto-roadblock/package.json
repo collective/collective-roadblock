@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/volto-roadblock",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Keep anonymous visitors out of a Plone site, switched on by an environment variable",
   "main": "src/index.ts",
   "license": "MIT",
@@ -12,7 +12,7 @@
   ],
   "author": "Fred van Dijk <fred@plone.org>",
   "contributors": [
-    "Érico Andrei <ericof@plone.org>"
+    "\u00c9rico Andrei <ericof@plone.org>"
   ],
   "homepage": "https://github.com/collective/collective-roadblock#readme",
   "repository": {
