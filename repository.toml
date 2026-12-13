@@ -7,18 +7,21 @@ version = "version.txt"
 version_format = "semver"
 container_images_prefix = "ghcr.io/collective/collective-roadblock"
 compose = ["docker-compose.yml"]
+description = "Keeps anonymous visitors out of a Plone site, switched on by an environment variable."
+documentation_url = "https://github.com/collective/collective-roadblock"
+keywords = ["plone", "volto", "roadblock", "access-control"]
 
 [repository.towncrier]
 section = "Project"
 settings = "towncrier.toml"
 
-[[component]]
+[[app]]
 name = "backend"
 type = "python-plone"
 path = "backend"
 changelog_package = "collective.roadblock"
 
-[[component]]
+[[app]]
 name = "volto"
 type = "node-volto"
 path = "volto"
@@ -31,7 +34,7 @@ path = "packages/collective-roadblock"
 code_path = "src/collective/roadblock"
 changelog = "packages/collective-roadblock/CHANGELOG.md"
 towncrier.settings = "packages/collective-roadblock/pyproject.toml"
-components = ["backend"]
+apps = ["backend"]
 
 [package.publishing]
 # Use trusted publishing for this package
@@ -44,7 +47,7 @@ path = "packages/volto-roadblock"
 code_path = "src"
 changelog = "packages/volto-roadblock/CHANGELOG.md"
 towncrier.settings = "packages/volto-roadblock/towncrier.toml"
-components = ["volto"]
+apps = ["volto"]
 
 [package.publishing]
 # Use trusted publishing for this package
