@@ -19,13 +19,11 @@ settings = "towncrier.toml"
 name = "backend"
 type = "python-plone"
 path = "backend"
-changelog_package = "collective.roadblock"
 
 [[app]]
 name = "volto"
 type = "node-volto"
 path = "volto"
-changelog_package = "@plone-collective/volto-roadblock"
 
 [[package]]
 type = "python-plone"
